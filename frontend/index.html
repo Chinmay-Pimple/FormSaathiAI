@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormSaathi AI | Government Forms Made Simple</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <i class="orb"></i>
+                <h2>FormSaathi <span>AI</span></h2>
+            </div>
+
+            <div class="nav-links">
+                <a href="#home">Home</a>
+                <a href="#how-it-works">How it works</a>
+                <a href="#assistant">Get started</a>
+
+                <button id="logoutButton" class="logout-btn" type="button">
+                    <i class="logout-icon">↪</i> Logout
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <span class="hero-label">Your multilingual form assistant</span>
+            <h1>Government forms, made simple.</h1>
+            <p>
+                Upload a passport or application form and get a clear explanation
+                of every step and every document you need, in English, Hindi or Marathi.
+            </p>
+            <a href="#assistant" class="btn">Upload a form</a>
+        </div>
+
+        <div class="scan" aria-hidden="true">
+            <div class="sheet">
+                <i class="ln w80"></i><i class="ln w60"></i><i class="ln hl w70"></i>
+                <i class="ln w90"></i><i class="ln w50"></i><i class="ln hl w80"></i>
+                <i class="ln w70"></i><i class="ln w85"></i><i class="ln w40"></i>
+                <div class="beam"></div>
+            </div>
+            <span class="chip c1">पते का प्रमाण</span>
+            <span class="chip c2">Proof of address</span>
+        </div>
+    </section>
+
+    <section id="how-it-works">
+        <div class="section-heading">
+            <h2>How FormSaathi AI works</h2>
+            <p>Three steps from a confusing form to a clear checklist.</p>
+        </div>
+
+        <div class="steps">
+            <div class="step-card">
+                <h3><b>01</b> Upload your form</h3>
+                <p>Add your government or application form as a PDF or an image.</p>
+            </div>
+            <div class="step-card">
+                <h3><b>02</b> AI reads it</h3>
+                <p>OCR and AI pull out the text, the fields and the documents required.</p>
+            </div>
+            <div class="step-card">
+                <h3><b>03</b> Get your explanation</h3>
+                <p>Read it in your language, with documents sorted into categories.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="assistant">
+        <div class="upload-container">
+            <div class="section-heading">
+                <span class="hero-label">Form understanding assistant</span>
+                <h2>Understand your document</h2>
+                <p>Choose a file and a language. Your report appears below in under a minute.</p>
+            </div>
+
+            <div class="upload-card">
+                <label for="fileInput">Select your document</label>
+                <input type="file" id="fileInput" accept=".pdf,.jpg,.jpeg,.png">
+
+                <label for="language">Explanation language</label>
+                <select id="language">
+                    <option value="English">English</option>
+                    <option value="Hindi">Hindi</option>
+                    <option value="Marathi">Marathi</option>
+                </select>
+
+                <button id="explainButton" class="btn" type="button">
+                    Explain my document
+                </button>
+                <p id="statusMessage" aria-live="polite"></p>
+            </div>
+        </div>
+    </section>
+
+    <section id="resultsSection" hidden>
+        <div class="report-header">
+            <span class="report-label">FormSaathi AI report</span>
+            <h2>Your document report</h2>
+            <p id="documentName">Your uploaded document</p>
+        </div>
+
+        <div class="document-card">
+            <div class="document-card-heading">
+                <div>
+                    <h3>Original document</h3>
+                    <p>Your file exactly as uploaded.</p>
+                </div>
+                <span class="document-badge">Original</span>
+            </div>
+            <div id="originalDocumentSection">
+                <iframe id="originalPdfViewer" title="Original PDF document" hidden></iframe>
+                <div id="originalImageContainer" hidden>
+                    <img id="originalImageViewer" alt="Original uploaded document">
+                </div>
+            </div>
+        </div>
+
+        <div class="report-card">
+            <div class="report-card-heading">
+                <span class="report-icon">✦</span>
+                <div>
+                    <h3>AI explanation</h3>
+                    <p>Your document in simple language.</p>
+                </div>
+            </div>
+            <div id="explanation">Your explanation will appear here.</div>
+        </div>
+
+        <details class="technical-details">
+            <summary>View extracted text</summary>
+            <p class="ocr-description">The text our OCR detected, for you to verify.</p>
+            <div id="extractedText"></div>
+        </details>
+
+        <div id="formFields" hidden></div>
+    </section>
+
+    <footer>
+        <h3>FormSaathi AI</h3>
+        <p>Making government forms easier to understand.</p>
+        <p class="copyright">
+            © 2026 FormSaathi AI. Guidance only; confirm final requirements with the issuing office.
+        </p>
+    </footer>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
