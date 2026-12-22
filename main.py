@@ -1,4 +1,3 @@
-
 import uuid
 import traceback
 import os
@@ -105,7 +104,8 @@ app.add_middleware(
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
 GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET")
 
-GOOGLE_REDIRECT_URI = (
+GOOGLE_REDIRECT_URI = os.getenv(
+    "GOOGLE_REDIRECT_URI",
     "http://127.0.0.1:8000/auth/google/callback"
 )
 
@@ -527,8 +527,6 @@ async def resend_otp(data: ResendOTPRequest):
             status_code=502,
             detail="Unable to resend verification email."
         )
-
-
 # ============================================
 # EMAIL AND PASSWORD LOGIN API
 # ============================================
@@ -875,8 +873,6 @@ async def upload_document(
         )
 
     }
-
-
 # ============================================
 # AI EXPLANATION API
 # ============================================
