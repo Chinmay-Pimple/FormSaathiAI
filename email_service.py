@@ -27,11 +27,8 @@ def send_otp_email(recipient_email, otp):
     <html>
       <body style="font-family:Arial,sans-serif;color:#292326;">
         <h2 style="color:#541C2B;">FormSaathi AI</h2>
-
         <p>Hello,</p>
-
         <p>Thank you for registering with FormSaathi AI.</p>
-
         <p>Your email verification code is:</p>
 
         <div style="
@@ -46,9 +43,7 @@ def send_otp_email(recipient_email, otp):
         </div>
 
         <p>This code is valid for <strong>5 minutes</strong>.</p>
-
         <p>If you did not request this code, ignore this email.</p>
-
         <p>Regards,<br>FormSaathi AI Team</p>
       </body>
     </html>
@@ -76,14 +71,19 @@ def send_otp_email(recipient_email, otp):
         data=request_data,
         headers={
             "Authorization": f"Bearer {resend_api_key}",
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "User-Agent": "FormSaathiAI/1.0"
         },
         method="POST"
     )
 
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
-            result = json.loads(response.read().decode("utf-8"))
+
+            result = json.loads(
+                response.read().decode("utf-8")
+            )
 
             print("OTP EMAIL SENT SUCCESSFULLY")
             print(f"Resend Email ID: {result.get('id')}")
@@ -91,16 +91,20 @@ def send_otp_email(recipient_email, otp):
             return result
 
     except urllib.error.HTTPError as error:
-        error_details = error.read().decode("utf-8", errors="replace")
+
+        error_details = error.read().decode(
+            "utf-8", errors="replace"
+        )
 
         print(f"RESEND API ERROR: {error.code}")
-        print(error_details)
+        print(f"RESEND RESPONSE: {error_details}")
 
         raise RuntimeError(
             f"Resend email delivery failed: HTTP {error.code}"
         ) from error
 
     except urllib.error.URLError as error:
+
         print(f"RESEND CONNECTION ERROR: {error}")
 
         raise RuntimeError(
