@@ -639,8 +639,11 @@ async def process_document(
     file: UploadFile,
     user_id: int
 ):
+    stage = "Starting document processing"
 
     try:
+        # 1. FILE VALIDATION
+        stage = "File validation"
 
         if not file.filename:
             raise HTTPException(
@@ -649,7 +652,6 @@ async def process_document(
             )
 
         original_filename = Path(file.filename).name
-
         file_extension = Path(original_filename).suffix.lower()
 
         if file_extension not in ALLOWED_EXTENSIONS:
@@ -657,6 +659,9 @@ async def process_document(
                 status_code=400,
                 detail="Only PDF, JPG, JPEG and PNG files are supported."
             )
+
+        # 2. READ UPLOADED FILE
+        stage = "Reading uploaded file"
 
         contents = await file.read()
 
@@ -672,7 +677,9 @@ async def process_document(
                 detail="File size must not exceed 10 MB."
             )
 
-        # Each user gets a separate upload directory.
+        # 3. SAVE FILE
+        stage = "Saving uploaded document"
+
         user_upload_dir = UPLOAD_DIR / str(user_id)
 
         user_upload_dir.mkdir(
@@ -680,121 +687,148 @@ async def process_document(
             exist_ok=True
         )
 
-        unique_filename = (
-            f"{uuid.uuid4()}{file_extension}"
-        )
-
+        unique_filename = f"{uuid.uuid4()}{file_extension}"
         file_path = user_upload_dir / unique_filename
 
         with open(file_path, "wb") as uploaded_file:
             uploaded_file.write(contents)
 
-        # TEXT EXTRACTION
+        print(f"Processing file: {original_filename}")
+        print(f"Saved at: {file_path}")
+
+        # 4. TEXT EXTRACTION
+        stage = "PDF/Image text extraction"
 
         if file_extension == ".pdf":
-
             extracted_text = extract_text_from_pdf(
                 str(file_path)
             )
-
         else:
-
             extracted_text = extract_text_from_image(
                 str(file_path)
             )
 
-        # TEXT CLEANING
+        if not extracted_text:
+            raise HTTPException(
+                status_code=422,
+                detail="No readable text was found. Please upload a clearer document."
+            )
+
+        # 5. TEXT CLEANING
+        stage = "Text cleaning"
 
         cleaned_text = clean_extracted_text(
             extracted_text
         )
 
-        if not cleaned_text.strip():
+        if not cleaned_text or not cleaned_text.strip():
             raise HTTPException(
                 status_code=422,
                 detail="No readable text was found in the uploaded document."
             )
 
-        # DOCUMENT ANALYSIS
+        print(f"Extracted text length: {len(cleaned_text)}")
+
+        # 6. DOCUMENT ANALYSIS
+        stage = "Document analysis"
 
         document_analysis = analyze_document(
             cleaned_text
         )
 
-        document_type = document_analysis["document_type"]
+        if not isinstance(document_analysis, dict):
+            raise ValueError(
+                "Document analysis returned an invalid result."
+            )
 
-        # FORM FIELD EXTRACTION
+        document_type = document_analysis.get(
+            "document_type",
+            "General Document"
+        )
+
+        # 7. FORM FIELD EXTRACTION
+        stage = "Form field extraction"
 
         form_fields = extract_form_fields(
             cleaned_text,
             document_type
         )
 
-        # DOCUMENT REFERENCES
+        # 8. DOCUMENT REFERENCES
+        stage = "Document references extraction"
 
         document_references = extract_document_references(
             cleaned_text
         )
 
-        # DOCUMENT CATEGORISATION
+        if document_references is None:
+            document_references = []
+
+        # 9. DOCUMENT CATEGORISATION
+        stage = "Document categorisation"
 
         categorized_documents = categorize_documents(
             document_references
         )
 
-        # DOCUMENT 41 REQUIREMENTS
+        # 10. DOCUMENT 41 REQUIREMENTS
+        stage = "Document 41 requirements"
 
         document_numbers = {
             document["document_number"]
             for document in document_references
+            if isinstance(document, dict)
+            and "document_number" in document
         }
 
         urgent_application_requirements = None
 
         if 41 in document_numbers:
-
             urgent_application_requirements = (
                 get_urgent_application_requirements()
             )
 
+        # 11. RETURN RESULTS
+        stage = "Preparing final response"
+
+        print(
+            f"Successfully processed: {original_filename}"
+        )
+
         return {
-
             "original_filename": original_filename,
-
             "saved_filename": unique_filename,
-
             "file_size": len(contents),
-
             "extracted_text": cleaned_text,
-
             "document_analysis": document_analysis,
-
             "form_fields": form_fields,
-
             "document_references": document_references,
-
             "categorized_documents": categorized_documents,
-
             "urgent_application_requirements": (
                 urgent_application_requirements
             ),
-
             "file_path": str(file_path)
-
         }
 
     except HTTPException:
         raise
 
-    except Exception:
+    except Exception as e:
 
-        print("DOCUMENT PROCESSING ERROR:")
+        print("\n========== DOCUMENT PROCESSING ERROR ==========")
+        print("File:", file.filename)
+        print("Failed stage:", stage)
+        print("Error:", repr(e))
+
         traceback.print_exc()
+
+        print("================================================\n")
 
         raise HTTPException(
             status_code=500,
             detail="Document processing failed."
         )
+
 
 
 # ============================================
